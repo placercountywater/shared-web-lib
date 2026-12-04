@@ -91,26 +91,6 @@
       "deps": [],
       "shadcn": []
     },
-    "mui": {
-      "description": "MUI components. Mutually exclusive with tw/ui in practice.",
-      "requires": [
-        "core"
-      ],
-      "deps": [
-        "@mui/material",
-        "clsx",
-        "next"
-      ],
-      "shadcn": []
-    },
-    "mui-pages": {
-      "description": "Pages Router variants of the mui tier.",
-      "requires": [
-        "mui"
-      ],
-      "deps": [],
-      "shadcn": []
-    },
     "slate": {
       "description": "Slate rich-text plumbing and renderers: plain semantic HTML with Tailwind classes. Editor chrome (toolbar, placeholder) is app-owned.",
       "requires": [

@@ -13,8 +13,8 @@ it can be checked instead of remembered.
 ## Tiers
 
 Each top-level directory is a tier. Apps opt into the ones they use and exclude
-the rest from their `tsconfig.json`, so an MUI app never type-checks the Tailwind
-tiers and vice versa.
+the rest from their `tsconfig.json`, so an app only type-checks the tiers it
+uses.
 
 A leading `_` marks a tier apps are not meant to import. `_classnames` exists so
 shared components can merge classes without depending on the app's shadcn `cn` —
@@ -28,21 +28,20 @@ Worse than undetected, it inverts the advice — a tier used only through a barr
 reports as "declared but never imported", and following that would delete the
 declaration for a tier that is very much in use.
 
-| Tier               | Purpose                                                       |
-| ------------------ | ------------------------------------------------------------- |
-| `core`             | Framework-free utilities. No dependencies at all.             |
-| `_classnames`      | Tailwind class merger (`cn`).                                 |
-| `hooks`            | React hooks.                                                  |
-| `next`             | Next.js helpers, chiefly imgix image loaders.                 |
-| `date-fns`         | Date and timezone helpers.                                    |
-| `tw`               | Tailwind / Base UI primitives and stylesheets.                |
-| `ui`               | shadcn-based components. See note below.                      |
-| `legal`            | Agency legal pages, shared verbatim. Renders with `tw`.       |
-| `mui`, `mui-pages` | MUI components. App Router and Pages Router variants.         |
-| `slate`            | Slate rich-text plumbing and renderers. No UI library.        |
-| `aws`              | S3 helpers. Reads AWS credentials from env — server-side use. |
-| `blob`             | Vercel Blob helpers — server-side use.                        |
-| `types`            | Ambient declarations.                                         |
+| Tier          | Purpose                                                       |
+| ------------- | ------------------------------------------------------------- |
+| `core`        | Framework-free utilities. No dependencies at all.             |
+| `_classnames` | Tailwind class merger (`cn`).                                 |
+| `hooks`       | React hooks.                                                  |
+| `next`        | Next.js helpers, chiefly imgix image loaders.                 |
+| `date-fns`    | Date and timezone helpers.                                    |
+| `tw`          | Tailwind / Base UI primitives and stylesheets.                |
+| `ui`          | shadcn-based components. See note below.                      |
+| `legal`       | Agency legal pages, shared verbatim. Renders with `tw`.       |
+| `slate`       | Slate rich-text plumbing and renderers. No UI library.        |
+| `aws`         | S3 helpers. Reads AWS credentials from env — server-side use. |
+| `blob`        | Vercel Blob helpers — server-side use.                        |
+| `types`       | Ambient declarations.                                         |
 
 **`tiers.json` is the source of truth** for what each tier needs — npm packages,
 other tiers, and shadcn components. The lists live there rather than in this table
@@ -135,7 +134,7 @@ wrapper and import from that, instead of repeating them at every call site.
 3. Run the app's `check-share` to confirm the contract still holds.
 
 Don't introduce a cross-tier import that drags a UI library somewhere it doesn't
-belong — `core` and `hooks` must never reach into `mui`, `tw`, or `ui`.
+belong — `core` and `hooks` must never reach into `tw` or `ui`.
 
 ## Commit Messages
 

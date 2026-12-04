@@ -23,8 +23,8 @@ type SpacingProps = React.HTMLAttributes<HTMLDivElement> & {
  *
  * Vertical rhythm between page sections: puts top and bottom margin on a
  * block, either empty (`<Spacing />` as a spacer) or wrapping a section.
- * Tailwind replacement for the MUI `Spacing` in `share/mui`, with the same
- * sizes, so pages can swap the import without changing how they look.
+ * Tailwind replacement for the former MUI `Spacing` (the removed `share/mui`
+ * tier), with the same sizes, so pages keep the look they had.
  *
  * Each size is a number of 8px steps (x-small 1, small 2, medium 3, large 4,
  * x-large 5), times `factor`. Below the `sm` breakpoint it shrinks to 75%.

@@ -22,7 +22,9 @@ export default function PdfDocument({
   maxWidth = 900,
   loadingLabel = 'Loading…',
   fallbackUrl,
-  className
+  className,
+  pageClassName,
+  dividers = true
 }: Omit<PdfViewerProps, 'minHeight'>) {
   const [ref, {width}] = useElementSize<HTMLDivElement>()
   const [numPages, setNumPages] = useState(0)
@@ -43,6 +45,7 @@ export default function PdfDocument({
       // until drawn.
       loading={index === 0 ? <PdfLoading label={loadingLabel} /> : null}
       onAspectRatio={index === 0 ? setAspectRatio : undefined}
+      className={pageClassName}
     />
   )
 
@@ -70,7 +73,7 @@ export default function PdfDocument({
         {layout === 'spread' ? (
           <SpreadPages numPages={numPages} page={page} />
         ) : (
-          <ScrollPages numPages={numPages} page={page} />
+          <ScrollPages numPages={numPages} page={page} dividers={dividers} />
         )}
       </Document>
     </div>
@@ -82,12 +85,16 @@ type PagesProps = {
   page: (index: number) => ReactNode
 }
 
-/** One page under another, divided by a rule. */
-const ScrollPages = ({numPages, page}: PagesProps) =>
+/** One page under another, divided by a rule unless `dividers` is off. */
+const ScrollPages = ({
+  numPages,
+  page,
+  dividers
+}: PagesProps & {dividers: boolean}) =>
   Array.from({length: numPages}, (_el, index) => (
     <Fragment key={index}>
       {page(index)}
-      {index < numPages - 1 ? (
+      {dividers && index < numPages - 1 ? (
         <hr className="border-border w-full" aria-hidden />
       ) : null}
     </Fragment>

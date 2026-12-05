@@ -23,7 +23,19 @@ export type PdfViewerProps = {
    * show the file. Defaults to `url`; pass the storage URL to skip the proxy.
    */
   fallbackUrl?: string
+  /** Classes for the viewer's outer box. */
   className?: string
+  /**
+   * Classes for each drawn page (react-pdf's `.react-pdf__Page`), e.g. to show
+   * every page as a card. Pages far from the viewport are blank placeholders
+   * and don't get them until drawn. Pair with `dividers={false}`.
+   */
+  pageClassName?: string
+  /**
+   * The rule between pages in the `scroll` layout. Default true; turn off when
+   * `pageClassName` already separates them.
+   */
+  dividers?: boolean
 }
 
 export type PdfPageViewerProps = Pick<

@@ -41,6 +41,7 @@ type LazyPageProps = {
   aspectRatio: number
   loading: ReactNode
   onAspectRatio?: (ratio: number) => void
+  className?: string
 }
 
 export const LazyPage = ({
@@ -48,7 +49,8 @@ export const LazyPage = ({
   width,
   aspectRatio,
   loading,
-  onAspectRatio
+  onAspectRatio,
+  className
 }: LazyPageProps) => {
   const ref = useRef<HTMLDivElement>(null)
   const [isNear, setIsNear] = useState(pageIndex === 0)
@@ -81,6 +83,7 @@ export const LazyPage = ({
           loading={loading}
           width={width}
           pageIndex={pageIndex}
+          className={className}
           onLoadSuccess={(page) => {
             const ratio = page.originalHeight / page.originalWidth
             setHeight(Math.round(width * ratio))

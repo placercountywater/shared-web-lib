@@ -39,6 +39,7 @@ declaration for a tier that is very much in use.
 | `ui`          | shadcn-based components. See note below.                      |
 | `legal`       | Agency legal pages, shared verbatim. Renders with `tw`.       |
 | `slate`       | Slate rich-text plumbing and renderers. No UI library.        |
+| `pdf`         | PDF viewer (react-pdf). Client-only. See note below.          |
 | `aws`         | S3 helpers. Reads AWS credentials from env — server-side use. |
 | `blob`        | Vercel Blob helpers — server-side use.                        |
 | `types`       | Ambient declarations.                                         |
@@ -65,6 +66,28 @@ doesn't use shadcn shouldn't need a manifest just to declare tiers.
 meant to be owned and edited per-app, so vendoring a frozen copy here would fight
 the model. It does mean `ui` only works in a shadcn app, which `tiers.json`
 records as that tier's `shadcn` requirement.
+
+## The `pdf` viewer
+
+`PdfViewer` draws only the pages near the viewport, so a several-hundred-page
+scan can't exhaust the browser's memory. It also asks pdf.js to download only
+the byte ranges those pages need — but that only works when the browser can
+read the file's `Content-Length` and `Accept-Ranges` headers. Storage buckets
+(Vercel Blob, DigitalOcean Spaces) don't expose them cross-origin, so pdf.js
+quietly downloads the whole file before showing page 1.
+
+Each app therefore serves its PDFs to the viewer through its own origin, with a
+rewrite in `next.config.ts` from `/files/*` to its bucket:
+
+```ts
+async rewrites() {
+  return [{source: '/files/:path*', destination: 'https://<bucket-host>/:path*'}]
+}
+```
+
+and passes `/files/<key>` as `url`. Download links can keep pointing straight
+at the bucket. The tier imports react-pdf's text and annotation-layer CSS and
+bundles the pdf.js worker itself, so apps need neither.
 
 ## Where `cn` lives
 

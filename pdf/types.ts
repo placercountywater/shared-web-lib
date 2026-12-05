@@ -1,0 +1,25 @@
+export type PdfViewerProps = {
+  /**
+   * The PDF to show. Prefer a same-origin path (e.g. one proxied by a rewrite
+   * to the storage bucket): the viewer can then download only the parts of
+   * the file the visible pages need, instead of the whole file up front.
+   */
+  url: string
+  /**
+   * `scroll` (default): one page under another. `spread`: the cover alone,
+   * then facing pages side by side, for booklets laid out as spreads.
+   */
+  layout?: 'scroll' | 'spread'
+  /** Widest a page is drawn in the `scroll` layout, in px. Default 900. */
+  maxWidth?: number
+  /** Space held for the viewer while it loads, so the page doesn't jump. */
+  minHeight?: string | number
+  /** Shown while the document and its first page load. Default "Loading…". */
+  loadingLabel?: string
+  /**
+   * Where the "Open the PDF in a new tab" link points if the viewer can't
+   * show the file. Defaults to `url`; pass the storage URL to skip the proxy.
+   */
+  fallbackUrl?: string
+  className?: string
+}

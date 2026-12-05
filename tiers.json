@@ -141,6 +141,18 @@
         "date-fns"
       ],
       "shadcn": []
+    },
+    "pdf": {
+      "description": "PDF viewer drawn in the browser with react-pdf: lazy page rendering, range-request loading, scroll or spread layout. Client-only.",
+      "requires": [
+        "_classnames",
+        "hooks"
+      ],
+      "deps": [
+        "next",
+        "react-pdf"
+      ],
+      "shadcn": []
     }
   }
 }

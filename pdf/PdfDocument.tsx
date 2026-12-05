@@ -53,6 +53,9 @@ export default function PdfDocument({
     <div
       ref={ref}
       className={cn(
+        // overflow-hidden: on phones a spread can stick out for a frame as a
+        // page draws, scrolling the whole page sideways. It also clips page
+        // borders/shadows at the edges; pad the viewer if pages are cards.
         'flex w-full flex-col items-center overflow-hidden',
         className
       )}

@@ -1,4 +1,18 @@
+'use client'
+
+import {createContext, useContext} from 'react'
 import {cn} from '../_classnames'
+
+export const DEFAULT_LOADING_LABEL = 'Loading…'
+
+// next/dynamic's `loading` component gets no props, so a viewer's label
+// reaches it through context.
+export const LoadingLabel = createContext(DEFAULT_LOADING_LABEL)
+
+/** The loading state shown while a viewer's code downloads. */
+export const ChunkLoading = ({className}: {className?: string}) => (
+  <PdfLoading label={useContext(LoadingLabel)} className={className} />
+)
 
 /**
  * The viewer's one loading state: a spinner and a label. Used while the

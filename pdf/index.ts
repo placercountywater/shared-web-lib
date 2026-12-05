@@ -1,2 +1,3 @@
 export {default as PdfViewer} from './PdfViewer'
-export {type PdfViewerProps} from './types'
+export {default as PdfPageViewer} from './PdfPageViewer'
+export {type PdfViewerProps, type PdfPageViewerProps} from './types'

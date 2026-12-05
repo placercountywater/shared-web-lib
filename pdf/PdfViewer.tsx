@@ -1,19 +1,8 @@
 'use client'
 
-import {createContext, useContext} from 'react'
 import dynamic from 'next/dynamic'
-import PdfLoading from './PdfLoading'
+import {ChunkLoading, DEFAULT_LOADING_LABEL, LoadingLabel} from './PdfLoading'
 import {type PdfViewerProps} from './types'
-
-const DEFAULT_LOADING_LABEL = 'Loading…'
-
-// next/dynamic's `loading` component gets no props, so the label reaches it
-// through context.
-const LoadingLabel = createContext(DEFAULT_LOADING_LABEL)
-
-const ChunkLoading = () => (
-  <PdfLoading label={useContext(LoadingLabel)} className="min-h-screen" />
-)
 
 /**
  * A PDF drawn in the browser with react-pdf: clickable links, selectable
@@ -27,7 +16,7 @@ const ChunkLoading = () => (
 const PdfDocument = dynamic(() => import('./PdfDocument'), {
   ssr: false,
   // Shown while the viewer's code downloads, before the document can start.
-  loading: ChunkLoading
+  loading: () => <ChunkLoading className="min-h-screen" />
 })
 
 export default function PdfViewer({

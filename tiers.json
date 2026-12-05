@@ -143,7 +143,7 @@
       "shadcn": []
     },
     "pdf": {
-      "description": "PDF viewer drawn in the browser with react-pdf: lazy page rendering, range-request loading, scroll or spread layout. Client-only.",
+      "description": "PDF viewers drawn in the browser with react-pdf: PdfViewer (lazy pages, scroll or spread layout) and PdfPageViewer (one page with Prev/Next). Range-request loading. Client-only. Renders against the app's shadcn Button.",
       "requires": [
         "_classnames",
         "hooks"
@@ -152,7 +152,9 @@
         "next",
         "react-pdf"
       ],
-      "shadcn": []
+      "shadcn": [
+        "button"
+      ]
     }
   }
 }

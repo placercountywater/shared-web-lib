@@ -39,7 +39,7 @@ declaration for a tier that is very much in use.
 | `ui`          | shadcn-based components. See note below.                      |
 | `legal`       | Agency legal pages, shared verbatim. Renders with `tw`.       |
 | `slate`       | Slate rich-text plumbing and renderers. No UI library.        |
-| `pdf`         | PDF viewer (react-pdf). Client-only. See note below.          |
+| `pdf`         | PDF viewers (react-pdf). Client-only. See note below.         |
 | `aws`         | S3 helpers. Reads AWS credentials from env — server-side use. |
 | `blob`        | Vercel Blob helpers — server-side use.                        |
 | `types`       | Ambient declarations.                                         |
@@ -85,7 +85,11 @@ async rewrites() {
 }
 ```
 
-and passes `/files/<key>` as `url`. Download links can keep pointing straight
+and passes `/files/<key>` as `url`. Both viewers need it: `PdfViewer` (every page,
+drawn as you scroll; `layout="spread"` for booklets) and `PdfPageViewer` (one page
+at a time in a card with Prev/Next, for a short document beside other content).
+`PdfPageViewer` renders the app's shadcn `Button`, so the tier lists it under
+`shadcn`. Download links can keep pointing straight
 at the bucket. The tier imports react-pdf's text and annotation-layer CSS and
 bundles the pdf.js worker itself, so apps need neither.
 

@@ -1,3 +1,5 @@
+import {type ReactNode} from 'react'
+
 export type PdfViewerProps = {
   /**
    * The PDF to show. Prefer a same-origin path (e.g. one proxied by a rewrite
@@ -22,4 +24,17 @@ export type PdfViewerProps = {
    */
   fallbackUrl?: string
   className?: string
+}
+
+export type PdfPageViewerProps = Pick<
+  PdfViewerProps,
+  'url' | 'maxWidth' | 'loadingLabel' | 'fallbackUrl' | 'className'
+> & {
+  /**
+   * Icon before "Prev" and after "Next". Passed in because no tier ships
+   * icons (see the README); give them `data-icon="inline-start"` /
+   * `data-icon="inline-end"` so the shadcn Button spaces them.
+   */
+  prevIcon?: ReactNode
+  nextIcon?: ReactNode
 }

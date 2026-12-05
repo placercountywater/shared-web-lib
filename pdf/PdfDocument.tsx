@@ -7,6 +7,7 @@ import 'react-pdf/dist/Page/TextLayer.css'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import useElementSize from '../hooks/useElementSize'
 import {cn} from '../_classnames'
+import PdfLoading from './PdfLoading'
 import {type PdfViewerProps} from './types'
 
 // Bundled with the app rather than fetched from a CDN, so the worker always
@@ -39,7 +40,7 @@ type LazyPageProps = {
   pageIndex: number
   width: number
   aspectRatio: number
-  loading: string
+  loading: ReactNode
   onAspectRatio?: (ratio: number) => void
 }
 
@@ -73,6 +74,11 @@ const LazyPage = ({
     <div ref={ref} style={{width, minHeight: placeholderHeight}}>
       {isNear ? (
         <Page
+          // react-pdf 11 suspends by default. A suspending page makes React
+          // hide everything up to the nearest Suspense boundary -- the whole
+          // viewer -- for a frame, so each page that starts loading made the
+          // document flash. Show `loading` in place instead.
+          suspense={false}
           loading={loading}
           width={width}
           pageIndex={pageIndex}
@@ -89,7 +95,9 @@ const LazyPage = ({
 
 const LoadError = ({href}: {href: string}) => (
   <div className="px-6 py-12 text-center">
-    <p className="mb-2">This PDF couldn&rsquo;t be displayed in your browser.</p>
+    <p className="mb-2">
+      This PDF couldn&rsquo;t be displayed in your browser.
+    </p>
     <a
       href={href}
       target="_blank"
@@ -124,8 +132,9 @@ export default function PdfDocument({
       pageIndex={index}
       width={pageWidth}
       aspectRatio={aspectRatio}
-      // Only the first page shows a caption; the rest are blank until drawn.
-      loading={index === 0 ? loadingLabel : ''}
+      // Only the first page shows the loading state; the rest are blank
+      // until drawn.
+      loading={index === 0 ? <PdfLoading label={loadingLabel} /> : null}
       onAspectRatio={index === 0 ? setAspectRatio : undefined}
     />
   )
@@ -141,7 +150,12 @@ export default function PdfDocument({
       <Document
         file={url}
         options={DOCUMENT_OPTIONS}
-        loading={<p className="py-12">{loadingLabel}</p>}
+        // See the note on Page: without this react-pdf ignores `loading` and
+        // suspends, showing nothing while the document loads.
+        suspense={false}
+        // A screen tall, so the footer doesn't flash into view and jump away
+        // when the first page arrives.
+        loading={<PdfLoading label={loadingLabel} className="min-h-screen" />}
         error={<LoadError href={fallbackUrl ?? url} />}
         onLoadSuccess={(pdf) => setNumPages(pdf.numPages)}
         onLoadError={(e) => console.error(e)}

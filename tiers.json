@@ -23,8 +23,7 @@
       "description": "Tailwind class merger. Split from core so that tier stays Tailwind-free, and kept out of tw so ui and slate can merge classes without inheriting Base UI.",
       "requires": [],
       "deps": [
-        "clsx",
-        "tailwind-merge"
+        "cn"
       ],
       "shadcn": []
     },

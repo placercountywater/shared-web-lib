@@ -44,9 +44,14 @@ function Link({underline = 'always', className, render, ...props}: LinkProps) {
     props: mergeProps<'a'>(
       {
         className: cn(
-          'decoration-faint decoration-1 underline-offset-4 opacity-90 ' +
-            'transition-colors hover:decoration-[1.5px] hover:opacity-100 ' +
-            'focus-visible:underline focus-visible:decoration-[1.5px] focus-visible:opacity-100',
+          // The hover emphasis lives in the underline, never the text: a faint
+          // 1px line at rest goes full-strength and thicker on hover and focus.
+          // Dimming the text at rest (opacity-90, previously) took the app's
+          // color below WCAG's 4.5:1 on light backgrounds; the text has to
+          // carry the color at full strength in every state.
+          'decoration-faint decoration-1 underline-offset-4 ' +
+            'transition-colors hover:decoration-current hover:decoration-[1.5px] ' +
+            'focus-visible:underline focus-visible:decoration-current focus-visible:decoration-[1.5px]',
           underline === 'always' && 'underline',
           underline === 'hover' &&
             'no-underline hover:underline hover:underline-offset-3 focus-visible:underline-offset-3',

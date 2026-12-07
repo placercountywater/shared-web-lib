@@ -61,6 +61,12 @@ declaring which tiers the app opts into. Put that array in `vendor-components.js
 if the app vendors shadcn components, otherwise in `package.json` — an app that
 doesn't use shadcn shouldn't need a manifest just to declare tiers.
 
+Besides missing packages and shadcn components, it reports drift between the
+declared and imported tiers, and stale `tsconfig.json` excludes. It also catches
+the problem a submodule bump usually causes: a new tier the app doesn't use, which
+`tsconfig.json` still type-checks without the packages it needs. The fix is to add
+that tier's directory to the app's `exclude`.
+
 `ui` is the one tier that reaches _upward_ into the consuming app, importing its
 `src/components/ui/*` shadcn copies. That is deliberate — shadcn components are
 meant to be owned and edited per-app, so vendoring a frozen copy here would fight

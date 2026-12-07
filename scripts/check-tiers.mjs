@@ -6,9 +6,12 @@
  * This library is a git submodule consumed as source, so nothing installs its
  * dependencies for the app — every package a tier imports has to be in the
  * app's own package.json, and every shadcn component a tier renders against has
- * to be vendored there. This checks both, and flags drift between the tiers an
- * app declares and the ones it actually imports. Declare them in a "shareTiers"
- * array, in vendor-components.json if the app has one, otherwise package.json.
+ * to be vendored there. This checks both, flags drift between the tiers an app
+ * declares and the ones it actually imports, and catches unused tiers that
+ * tsconfig.json still type-checks without their dependencies installed (the
+ * usual fallout of a submodule bump adding a tier). Declare the tiers in a
+ * "shareTiers" array, in vendor-components.json if the app has one, otherwise
+ * package.json.
  *
  * It ships here rather than being copied into each app so that a fix lands once
  * and travels with the contract it validates. Run it from the app root, where
@@ -310,6 +313,78 @@ function main() {
         warn(
           `tsconfig.json excludes "${entry}", which no longer exists. Stale entry — remove it.`
         )
+      }
+    }
+
+    // The flip side: a tier this app doesn't use still gets type-checked if
+    // tsconfig's include globs reach it and nothing excludes it, and tsc then
+    // fails on whatever that tier (or a tier it requires) needs that this app
+    // never installed. A new tier arriving with a submodule bump is the usual
+    // way this happens. An entry anywhere inside the tier dir counts as a
+    // deliberate choice (e.g. excluding only one .d.ts), so it's left alone, as
+    // is an unused tier whose needs are all in package.json: compiling it is
+    // harmless. If a need is missing from package.json but some other package
+    // happens to install it, tsc passes today but only by luck, so that's a
+    // warning; if it isn't installed at all, tsc fails, so that's an error.
+    const include = tsconfig.include
+    const reachesShare =
+      !Array.isArray(include) ||
+      include.some((p) =>
+        /^(\.\/)?(\*\*|src\/\*\*|src\/share\/\*\*)\//.test(
+          p.replace(/\\/g, '/')
+        )
+      )
+    const strip = (e) => e.replace(/^\.\//, '').replace(/\/(\*\*?)?$/, '')
+    const excludedPaths = excluded.map(strip)
+
+    if (reachesShare && !excludedPaths.includes(prefix)) {
+      for (const tier of Object.keys(tiers).sort()) {
+        if (active.has(tier)) continue
+        if (!existsSync(path.join(cwd, SHARE_DIR, tier))) continue
+        const tierPath = `${prefix}/${tier}`
+        if (
+          excludedPaths.some(
+            (e) => e === tierPath || e.startsWith(`${tierPath}/`)
+          )
+        ) {
+          continue
+        }
+
+        const closure = resolveClosure(tiers, [tier])
+        const missingDeps = new Set()
+        const missingShadcn = new Set()
+        for (const t of closure) {
+          for (const dep of tiers[t]?.deps ?? []) {
+            if (!available.has(dep)) missingDeps.add(dep)
+          }
+          for (const component of tiers[t]?.shadcn ?? []) {
+            if (!existsSync(path.join(SHADCN_DIR, `${component}.tsx`))) {
+              missingShadcn.add(component)
+            }
+          }
+        }
+
+        if (missingDeps.size > 0 || missingShadcn.size > 0) {
+          const installed = (dep) =>
+            existsSync(path.join(cwd, 'node_modules', dep, 'package.json'))
+          const breaks =
+            missingShadcn.size > 0 ||
+            [...missingDeps].some((dep) => !installed(dep))
+          const needs = [
+            ...[...missingDeps].sort().map((d) => `"${d}"`),
+            ...[...missingShadcn].sort().map((c) => `shadcn "${c}"`)
+          ].join(', ')
+          const fix = `Add "${tierPath}" to tsconfig.json "exclude".`
+          if (breaks) {
+            fail(
+              `Tier "${tier}" isn't used here, but tsconfig.json still type-checks ${tierPath}, which needs ${needs}, missing from this app. ${fix}`
+            )
+          } else {
+            warn(
+              `Tier "${tier}" isn't used here, but tsconfig.json still type-checks ${tierPath}. It needs ${needs}, which package.json doesn't list; tsc only passes because another package installs it. ${fix}`
+            )
+          }
+        }
       }
     }
   }

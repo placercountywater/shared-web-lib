@@ -11,7 +11,7 @@ import {Page, pdfjs} from 'react-pdf'
 // Styles for the selectable-text and clickable-link layers over each page.
 import 'react-pdf/dist/Page/TextLayer.css'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
-import {nameLinks} from './link-names'
+import {repairLayers} from './layer-a11y'
 
 // Bundled with the app rather than fetched from a CDN, so the worker always
 // matches the installed pdfjs-dist and works offline/behind a CSP.
@@ -71,14 +71,14 @@ export const LazyPage = ({
   }, [])
 
   // The text, link and tag layers each render on their own schedule, so
-  // name the links whenever the page's DOM changes (at most once a frame).
+  // repair them whenever the page's DOM changes (at most once a frame).
   useEffect(() => {
     const el = ref.current
     if (!el) return
     let frame = 0
     const observer = new MutationObserver(() => {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => nameLinks(el))
+      frame = requestAnimationFrame(() => repairLayers(el))
     })
     observer.observe(el, {childList: true, subtree: true})
     return () => {

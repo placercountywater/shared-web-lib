@@ -87,7 +87,7 @@ const ImageTrigger = forwardRef<HTMLButtonElement, ImageTriggerProps>(
           )}
         >
           <div className="overflow-hidden">
-            <div className="relative">
+            <div className="relative isolate">
             <div className="transition-transform duration-300 ease-in-out group-hover:scale-105 group-focus-visible:scale-105">
               {children}
             </div>
